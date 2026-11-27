@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: transparent;
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 4px 0;
+    }
+
+    .canvas-shell {
+      position: relative;
+      width: 300px;
+      height: 300px;
+      border-radius: 16px;
+      padding: 2px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.5), rgba(99, 102, 241, 0.35));
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      transition: box-shadow 0.2s ease;
+    }
+
+    .canvas-shell.active {
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.45), 0 14px 34px rgba(14, 165, 233, 0.25);
+    }
+
+    #drawCanvas {
+      background: #000000;
+      border-radius: 14px;
+      cursor: crosshair;
+      touch-action: none;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .guide-overlay {
+      position: absolute;
+      inset: 2px;
+      border-radius: 14px;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+      background-size: 74px 74px;
+      background-position: center center;
+    }
+
+    .guide-box {
+      position: absolute;
+      inset: 44px;
+      border: 1px dashed rgba(148, 163, 184, 0.2);
+      border-radius: 10px;
+      pointer-events: none;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      width: 300px;
+    }
+
+    button {
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #e2e8f0;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.08s;
+    }
+
+    button:hover {
+      background: #334155;
+      border-color: #475569;
+    }
+
+    button:active { transform: scale(0.97); }
+
+    button.primary {
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      color: #ffffff;
+      border: none;
+    }
+
+    button.primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .hint {
+      font-size: 11.5px;
+      color: #94a3b8;
+      letter-spacing: 0.01em;
+    }
+  </style>
+</head>
+<body>
+  <div class="canvas-shell" id="canvasShell">
+    <canvas id="drawCanvas" width="296" height="296"></canvas>
+    <div class="guide-overlay"></div>
+    <div class="guide-box"></div>
+  </div>
+
+  <div class="btn-row">
+    <button type="button" id="undoBtn">↩ Undo</button>
+    <button type="button" id="clearBtn">🗑 Clear</button>
+    <button type="button" id="predictBtn" class="primary">✨ Predict</button>
+  </div>
+  <div class="hint">Draw inside the dashed guide • Auto-predicts on release</div>
+
+  <script>
+    const canvas = document.getElementById("drawCanvas");
+    const shell = document.getElementById("canvasShell");
+    const ctx = canvas.getContext("2d");
+    let drawing = false;
+    let brushSize = 18;
+    let history = [];
+
+    function sendMsg(type, payload = {}) {
+      window.parent.postMessage(
+        Object.assign({ isStreamlitMessage: true, type }, payload),
+        "*"
+      );
+    }
+
+    function setHeight() {
+      sendMsg("streamlit:setFrameHeight", { height: 385 });
+    }
+
+    function emitCanvas() {
+      sendMsg("streamlit:setComponentValue", {
+        value: canvas.toDataURL("image/png"),
+        dataType: "json",
+      });
+    }
+
+    function initCanvas() {
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = brushSize;
+    }
+
+    function saveSnapshot() {
+      history.push(canvas.toDataURL());
+      if (history.length > 25) history.shift();
+    }
+
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: (clientX - rect.left) * (canvas.width / rect.width),
+        y: (clientY - rect.top) * (canvas.height / rect.height),
+      };
+    }
+
+    function startDraw(e) {
+      e.preventDefault();
+      saveSnapshot();
+      drawing = true;
+      shell.classList.add("active");
+      const pos = getPos(e);
+      ctx.lineWidth = brushSize;
+      ctx.beginPath();
+      ctx.moveTo(pos.x, pos.y);
+      ctx.lineTo(pos.x + 0.01, pos.y + 0.01);
+      ctx.stroke();
+    }
+
+    function moveDraw(e) {
+      if (!drawing) return;
+      e.preventDefault();
+      const pos = getPos(e);
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+    }
+
+    function endDraw() {
+      if (!drawing) return;
+      drawing = false;
+      shell.classList.remove("active");
+      ctx.closePath();
+      emitCanvas();
+    }
+
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      saveSnapshot();
+      initCanvas();
+      emitCanvas();
+    });
+
+    document.getElementById("undoBtn").addEventListener("click", () => {
+      if (history.length === 0) return;
+      const last = history.pop();
+      const img = new Image();
+      img.onload = () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0);
+        emitCanvas();
+      };
+      img.src = last;
+    });
+
+    document.getElementById("predictBtn").addEventListener("click", emitCanvas);
+
+    canvas.addEventListener("mousedown", startDraw);
+    canvas.addEventListener("mousemove", moveDraw);
+    window.addEventListener("mouseup", endDraw);
+
+    canvas.addEventListener("touchstart", startDraw, { passive: false });
+    canvas.addEventListener("touchmove", moveDraw, { passive: false });
+    window.addEventListener("touchend", endDraw);
+
+    window.addEventListener("message", (event) => {
+      if (event.data && event.data.type === "streamlit:render") {
+        const args = event.data.args || {};
+        if (typeof args.brush_size === "number") {
+          brushSize = args.brush_size;
+          ctx.lineWidth = brushSize;
+        }
+        setHeight();
+      }
+    });
+
+    initCanvas();
+    sendMsg("streamlit:componentReady", { apiVersion: 1 });
+    setHeight();
+  </script>
+</body>
+</html>

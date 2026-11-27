@@ -1,0 +1,5 @@
+﻿__pycache__/
+*.pyc
+datasets/cleaned/mnist_train_cleaned.csv
+
+datasets/
