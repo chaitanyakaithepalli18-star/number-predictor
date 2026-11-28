@@ -19,7 +19,6 @@ def clean_dataset(df: pd.DataFrame, name: str) -> tuple[pd.DataFrame, dict]:
     initial_rows = len(df)
     report = {"dataset": name, "initial_rows": initial_rows, "columns": df.shape[1]}
 
-    # 1. Standardize column names
     expected_cols = ["label"] + [f"{r}x{c}" for r in range(1, 29) for c in range(1, 29)]
     if list(df.columns) != expected_cols:
         df.columns = expected_cols
@@ -27,13 +26,11 @@ def clean_dataset(df: pd.DataFrame, name: str) -> tuple[pd.DataFrame, dict]:
     else:
         report["columns_standardized"] = False
 
-    # 2. Drop rows with missing values
     missing_cells = int(df.isna().sum().sum())
     report["missing_cells_found"] = missing_cells
     if missing_cells > 0:
         df = df.dropna().reset_index(drop=True)
 
-    # 3. Coerce numeric types & validate label range [0, 9]
     df["label"] = pd.to_numeric(df["label"], errors="coerce")
     invalid_labels = int((~df["label"].isin(range(10))).sum())
     report["invalid_labels_removed"] = invalid_labels
@@ -41,20 +38,17 @@ def clean_dataset(df: pd.DataFrame, name: str) -> tuple[pd.DataFrame, dict]:
         df = df[df["label"].isin(range(10))].reset_index(drop=True)
     df["label"] = df["label"].astype(np.uint8)
 
-    # 4. Clip pixel values to [0, 255] and cast to uint8
     pixel_cols = expected_cols[1:]
     pixels = df[pixel_cols].apply(pd.to_numeric, errors="coerce").fillna(0)
     out_of_range = int(((pixels < 0) | (pixels > 255)).sum().sum())
     report["out_of_range_pixels_clipped"] = out_of_range
     df[pixel_cols] = pixels.clip(0, 255).astype(np.uint8)
 
-    # 5. Remove exact duplicate rows
     dup_count = int(df.duplicated().sum())
     report["duplicates_removed"] = dup_count
     if dup_count > 0:
         df = df.drop_duplicates().reset_index(drop=True)
 
-    # 6. Remove completely blank images (all-zero pixels)
     blank_count = int((df[pixel_cols].sum(axis=1) == 0).sum())
     report["blank_images_removed"] = blank_count
     if blank_count > 0:
