@@ -1,4 +1,4 @@
-"""Data cleaning, validation, and visualization pipeline for MNIST CSV datasets."""
+
 
 from pathlib import Path
 import json
