@@ -88,10 +88,23 @@ def inject_custom_css() -> None:
     st.markdown(
         """
         <style>
+          .stApp {
+            background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 48%, #fdf4ff 100%);
+            color: #0f172a;
+          }
+          header[data-testid="stHeader"] {
+            background: transparent;
+          }
           .block-container {
             max-width: 960px;
             padding-top: 2rem;
             padding-bottom: 2.5rem;
+          }
+          h1, h2, h3, h4, p, label, span, div[data-testid="stMetricValue"] {
+            color: #0f172a;
+          }
+          div[data-testid="stMetricLabel"] p {
+            color: #475569 !important;
           }
           .hero-wrap {
             text-align: center;
@@ -99,24 +112,27 @@ def inject_custom_css() -> None:
           }
           .hero-badge {
             display: inline-block;
-            padding: 4px 12px;
+            padding: 5px 14px;
             border-radius: 999px;
-            font-size: 0.78rem;
-            font-weight: 600;
-            letter-spacing: 0.04em;
-            color: #38bdf8;
-            background: rgba(56, 189, 248, 0.12);
-            border: 1px solid rgba(56, 189, 248, 0.3);
-            margin-bottom: 0.6rem;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            color: #4338ca;
+            background: linear-gradient(135deg, #e0e7ff, #fce7f3);
+            border: 1px solid #c7d2fe;
+            margin-bottom: 0.65rem;
           }
           .hero-title {
-            font-size: 2.15rem;
+            font-size: 2.25rem;
             font-weight: 800;
             letter-spacing: -0.02em;
             margin: 0;
+            background: linear-gradient(135deg, #2563eb 0%, #7c3aed 55%, #db2777 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
           }
           .hero-sub {
-            color: #94a3b8;
+            color: #475569 !important;
             font-size: 0.96rem;
             margin-top: 0.35rem;
           }
@@ -124,42 +140,49 @@ def inject_custom_css() -> None:
             display: flex;
             align-items: center;
             justify-content: space-between;
-            background: linear-gradient(135deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.95));
-            border: 1px solid #334155;
+            background: linear-gradient(135deg, #ffffff 0%, #eef2ff 100%);
+            border: 1px solid #c7d2fe;
+            border-left: 6px solid #6366f1;
             border-radius: 16px;
             padding: 18px 20px;
             margin-bottom: 16px;
+            box-shadow: 0 8px 22px rgba(79, 70, 229, 0.1);
           }
           .pred-label {
             font-size: 0.78rem;
             text-transform: uppercase;
             letter-spacing: 0.08em;
-            color: #94a3b8;
-            font-weight: 600;
+            color: #64748b !important;
+            font-weight: 700;
           }
           .pred-value {
             font-size: 3.6rem;
             font-weight: 800;
             line-height: 1.05;
-            background: linear-gradient(135deg, #38bdf8, #818cf8);
+            background: linear-gradient(135deg, #2563eb, #7c3aed, #ec4899);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
           }
           .conf-pill {
             display: inline-block;
             margin-top: 6px;
-            padding: 3px 10px;
+            padding: 4px 12px;
             border-radius: 999px;
             font-size: 0.82rem;
-            font-weight: 600;
-            background: rgba(34, 197, 94, 0.15);
-            color: #4ade80;
-            border: 1px solid rgba(34, 197, 94, 0.35);
+            font-weight: 700;
+            background: #dcfce7;
+            color: #15803d !important;
+            border: 1px solid #86efac;
           }
           .prob-list {
             display: flex;
             flex-direction: column;
             gap: 8px;
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 14px 16px;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
           }
           .prob-row {
             display: grid;
@@ -171,32 +194,42 @@ def inject_custom_css() -> None:
           .prob-digit {
             text-align: center;
             font-weight: 700;
-            color: #94a3b8;
+            color: #64748b !important;
           }
-          .prob-row.top .prob-digit { color: #38bdf8; }
+          .prob-row.top .prob-digit {
+            color: #4f46e5 !important;
+          }
           .prob-track {
-            height: 11px;
-            background: #0f172a;
-            border: 1px solid #334155;
+            height: 12px;
+            background: #e2e8f0;
             border-radius: 999px;
             overflow: hidden;
           }
           .prob-fill {
             height: 100%;
             border-radius: 999px;
-            background: #475569;
-          }
-          .prob-row.top .prob-fill {
-            background: linear-gradient(90deg, #38bdf8, #22c55e);
           }
           .prob-pct {
             text-align: right;
             font-variant-numeric: tabular-nums;
-            color: #94a3b8;
+            color: #64748b !important;
           }
           .prob-row.top .prob-pct {
-            color: #f8fafc;
+            color: #0f172a !important;
             font-weight: 700;
+          }
+          div[data-baseweb="tab-list"] {
+            gap: 8px;
+          }
+          button[data-baseweb="tab"] {
+            background: rgba(255, 255, 255, 0.75);
+            border-radius: 10px 10px 0 0;
+            color: #475569 !important;
+            font-weight: 600;
+          }
+          button[data-baseweb="tab"][aria-selected="true"] {
+            background: #ffffff;
+            color: #4f46e5 !important;
           }
         </style>
         """,
@@ -204,15 +237,34 @@ def inject_custom_css() -> None:
     )
 
 
+DIGIT_COLORS = [
+    "#3b82f6",  # 0 - blue
+    "#8b5cf6",  # 1 - violet
+    "#ec4899",  # 2 - pink
+    "#f97316",  # 3 - orange
+    "#10b981",  # 4 - emerald
+    "#06b6d4",  # 5 - cyan
+    "#6366f1",  # 6 - indigo
+    "#eab308",  # 7 - amber
+    "#ef4444",  # 8 - red
+    "#14b8a6",  # 9 - teal
+]
+
+
 def render_probability_bars(probs: np.ndarray, top_digit: int) -> None:
     rows_html = []
     for d, p in enumerate(probs):
         pct = float(p) * 100.0
         top_cls = " top" if d == top_digit else ""
+        bar_bg = (
+            "linear-gradient(90deg, #3b82f6, #8b5cf6, #ec4899)"
+            if d == top_digit
+            else DIGIT_COLORS[d]
+        )
         rows_html.append(
             f'<div class="prob-row{top_cls}">'
             f'<span class="prob-digit">{d}</span>'
-            f'<div class="prob-track"><div class="prob-fill" style="width:{pct:.1f}%"></div></div>'
+            f'<div class="prob-track"><div class="prob-fill" style="width:{pct:.1f}%;background:{bar_bg}"></div></div>'
             f'<span class="prob-pct">{pct:.1f}%</span>'
             f"</div>"
         )
