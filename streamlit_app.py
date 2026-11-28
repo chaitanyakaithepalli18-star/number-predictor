@@ -1,4 +1,3 @@
-"""Interactive MNIST Digit Predictor web app built with Streamlit."""
 
 import base64
 import io
@@ -385,7 +384,6 @@ def main() -> None:
             st.image(str(cm_path), caption="Test Set Confusion Matrix", use_container_width=True)
         if sp_path.exists():
             st.image(str(sp_path), caption="Sample Test Predictions", use_container_width=True)
-
 
 if __name__ == "__main__":
     main()
